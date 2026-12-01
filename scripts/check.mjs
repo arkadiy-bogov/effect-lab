@@ -46,6 +46,15 @@ if (!indexHtml.includes("<!-- SEO:START -->") || !indexHtml.includes("<!-- SEO:E
 if (!indexHtml.includes(site.origin)) {
   errors.push("index.html missing SITE_ORIGIN - run npm run seo");
 }
+if (site.googleSiteVerification) {
+  const needle = `name="google-site-verification" content="${site.googleSiteVerification}"`;
+  if (!indexHtml.includes(needle)) {
+    errors.push("index.html missing google-site-verification from .env - run npm run seo");
+  }
+  if (!config.includes(site.googleSiteVerification)) {
+    errors.push("site-config.js missing GOOGLE_SITE_VERIFICATION - run npm run config");
+  }
+}
 
 if (errors.length) {
   console.error("Check failed:");

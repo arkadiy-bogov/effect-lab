@@ -16,6 +16,7 @@ export const SITE = Object.freeze({
   description: ${JSON.stringify(site.description)},
   locale: ${JSON.stringify(site.locale)},
   image: ${JSON.stringify(site.image)},
+  googleSiteVerification: ${JSON.stringify(site.googleSiteVerification)},
 });
 `;
 

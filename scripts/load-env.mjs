@@ -60,6 +60,7 @@ export function siteFromEnv(env) {
     image,
     imagePath: imagePath.startsWith("http") ? "/assets/preview-source.png" : imagePath,
     extraPaths,
+    googleSiteVerification: String(env.GOOGLE_SITE_VERIFICATION || "").trim(),
     root: env.__root,
   };
 }

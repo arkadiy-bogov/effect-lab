@@ -54,6 +54,14 @@ Sitemap: ${site.origin}/sitemap.xml
 `;
 }
 
+function escapeAttr(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
 function buildIndexHead() {
   const homeTitle = `${site.title} | ${site.name}`;
   const homeUrl = `${site.origin}/#/`;
@@ -65,25 +73,28 @@ function buildIndexHead() {
     description: site.description,
     inLanguage: "ru",
   };
+  const verify = site.googleSiteVerification
+    ? `\n  <meta name="google-site-verification" content="${escapeAttr(site.googleSiteVerification)}">`
+    : "";
 
   return `  <title>${homeTitle}</title>
-  <meta name="description" content="${site.description}">
+  <meta name="description" content="${escapeAttr(site.description)}">
   <meta name="robots" content="index, follow">
-  <meta name="author" content="${site.name}">
-  <meta name="theme-color" content="#0f1412">
+  <meta name="author" content="${escapeAttr(site.name)}">${verify}
+  <meta name="theme-color" content="#12090a">
   <meta name="color-scheme" content="dark">
   <link rel="canonical" href="${homeUrl}">
-  <meta property="og:site_name" content="${site.name}">
-  <meta property="og:locale" content="${site.locale}">
+  <meta property="og:site_name" content="${escapeAttr(site.name)}">
+  <meta property="og:locale" content="${escapeAttr(site.locale)}">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="${homeTitle}">
-  <meta property="og:description" content="${site.description}">
+  <meta property="og:title" content="${escapeAttr(homeTitle)}">
+  <meta property="og:description" content="${escapeAttr(site.description)}">
   <meta property="og:url" content="${homeUrl}">
-  <meta property="og:image" content="${site.image}">
+  <meta property="og:image" content="${escapeAttr(site.image)}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${homeTitle}">
-  <meta name="twitter:description" content="${site.description}">
-  <meta name="twitter:image" content="${site.image}">
+  <meta name="twitter:title" content="${escapeAttr(homeTitle)}">
+  <meta name="twitter:description" content="${escapeAttr(site.description)}">
+  <meta name="twitter:image" content="${escapeAttr(site.image)}">
   <script type="application/ld+json">
   ${JSON.stringify(jsonLd, null, 2).split("\n").join("\n  ")}
   </script>`;

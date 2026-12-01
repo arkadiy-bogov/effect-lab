@@ -8,4 +8,5 @@ export const SITE = Object.freeze({
   description: "FX Lab: фото- и звуковые эффекты, генератор паролей, транслит и калькулятор дней. Всё считается локально в браузере.",
   locale: "ru_RU",
   image: "https://example.com/assets/preview-source.png",
+  googleSiteVerification: "",
 });

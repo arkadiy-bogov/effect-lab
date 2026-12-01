@@ -50,7 +50,7 @@ async function paintPreview(canvas, apply, options, sourceSmall) {
     ctx.drawImage(result, 0, 0, canvas.width, canvas.height);
   } catch (err) {
     console.error(err);
-    ctx.fillStyle = "#8fa094";
+    ctx.fillStyle = "#a89294";
     ctx.font = "14px sans-serif";
     ctx.fillText("preview error", 12, 24);
   }
@@ -115,14 +115,14 @@ registerSection({
   order: 10,
   title: "Фото",
   navLabel: "Фото",
-  description: "Базовые и продвинутые эффекты: цвет, геометрия, blur, Instagram 2016 и degrade.",
+  description: "Обработайте фото прямо в браузере: цвет, размытие, пиксели, винтажные фильтры и «усталость» JPEG.",
   renderTools: renderPhotoTools,
   tools: [
     {
       id: "negative",
       order: 50,
       title: "Негатив",
-      description: "Инверсия цветов. Силу можно ослабить.",
+      description: "Переворачивает цвета, как на плёнке. Можно сделать эффект слабее.",
       preview: { apply: applyNegative, options: { strength: 1 } },
       mount(root) {
         return mountPhotoTool(root, {
@@ -139,7 +139,7 @@ registerSection({
       id: "grayscale",
       order: 60,
       title: "Чёрно-белое",
-      description: "Перевод в ЧБ с регулировкой контраста.",
+      description: "Убирает цвет и даёт подкрутить контраст.",
       preview: { apply: applyGrayscale, options: { strength: 1, contrast: 0.15 } },
       mount(root) {
         return mountPhotoTool(root, {
@@ -157,7 +157,7 @@ registerSection({
       id: "sepia",
       order: 70,
       title: "Сепия",
-      description: "Тёплый винтажный тон.",
+      description: "Тёплый коричневатый тон, как у старых фото.",
       preview: { apply: applySepia, options: { strength: 1 } },
       mount(root) {
         return mountPhotoTool(root, {
@@ -180,7 +180,7 @@ registerSection({
       mount(root) {
         return mountPhotoTool(root, {
           slug: "fisheye",
-          hint: "Zoom чуть выше 1 обрезает пустые края после искажения.",
+          hint: "Zoom чуть выше 1 обрезает пустые края после искажения. Демо уже на месте.",
           defaults: { amount: 0.65, zoom: 1.05 },
           controls: [
             { type: "range", id: "fe-a", key: "amount", label: "Сила", min: 0, max: 1, step: 0.05, live: false },
@@ -194,7 +194,7 @@ registerSection({
       id: "mirror",
       order: 80,
       title: "Зеркало",
-      description: "Отражение по горизонтали, вертикали или обеим осям.",
+      description: "Отражает кадр по горизонтали, вертикали или сразу по обеим осям.",
       preview: { apply: applyMirror, options: { mode: "horizontal" } },
       mount(root) {
         return mountPhotoTool(root, {
@@ -222,7 +222,7 @@ registerSection({
       id: "vignette",
       order: 90,
       title: "Виньетка",
-      description: "Затемнение краёв кадра.",
+      description: "Затемняет края, чтобы взгляд шёл к центру.",
       preview: { apply: applyVignette, options: { strength: 0.7, softness: 0.8 } },
       mount(root) {
         return mountPhotoTool(root, {
@@ -239,8 +239,8 @@ registerSection({
     {
       id: "pixelate",
       order: 20,
-      title: "Advanced Pixelate",
-      description: "Блочная пикселизация с квантованием цветов и лёгким jitter мозаики.",
+      title: "Пикселизация",
+      description: "Крупные пиксели, меньше цветов и лёгкий сдвиг мозаики.",
       preview: {
         apply: applyPixelate,
         options: { blockSize: 12, colorLevels: 20, mosaicJitter: 3 },
@@ -248,12 +248,12 @@ registerSection({
       mount(root) {
         return mountPhotoTool(root, {
           slug: "pixelate",
-          hint: "Большой block size + мало уровней цвета даёт жёсткий ретро-пиксель.",
+          hint: "Крупный блок и мало цветов дают жёсткий ретро-пиксель.",
           defaults: { blockSize: 14, colorLevels: 24, mosaicJitter: 4 },
           controls: [
             { type: "range", id: "px-bs", key: "blockSize", label: "Размер блока", min: 2, max: 48, step: 1, live: false },
-            { type: "range", id: "px-cl", key: "colorLevels", label: "Уровни цвета", min: 2, max: 64, step: 1, live: false },
-            { type: "range", id: "px-jt", key: "mosaicJitter", label: "Jitter", min: 0, max: 30, step: 1, live: false },
+            { type: "range", id: "px-cl", key: "colorLevels", label: "Цветов", min: 2, max: 64, step: 1, live: false },
+            { type: "range", id: "px-jt", key: "mosaicJitter", label: "Сдвиг мозаики", min: 0, max: 30, step: 1, live: false },
           ],
           apply: (img, opts) => applyPixelate(img, opts),
         });
@@ -262,8 +262,8 @@ registerSection({
     {
       id: "blur",
       order: 30,
-      title: "Advanced Blur",
-      description: "Гауссово размытие через stack box-blur, с качеством и лёгким directional smear.",
+      title: "Размытие",
+      description: "Мягкое размытие с настройкой силы, качества и лёгкого смаза в сторону.",
       preview: {
         apply: applyBlur,
         options: { radius: 8, quality: 0.7, directional: 0.2 },
@@ -271,12 +271,12 @@ registerSection({
       mount(root) {
         return mountPhotoTool(root, {
           slug: "blur",
-          hint: "Quality ниже 1 ускоряет обработку больших фото за счёт даунскейла.",
+          hint: "Качество ниже 1 ускоряет большие фото: картинка чуть уменьшается перед размытием.",
           defaults: { radius: 10, quality: 0.85, directional: 0.15 },
           controls: [
             { type: "range", id: "bl-r", key: "radius", label: "Радиус", min: 0, max: 40, step: 0.5, live: false },
-            { type: "range", id: "bl-q", key: "quality", label: "Quality", min: 0.25, max: 1, step: 0.05, live: false },
-            { type: "range", id: "bl-d", key: "directional", label: "Directional", min: 0, max: 1, step: 0.05, live: false },
+            { type: "range", id: "bl-q", key: "quality", label: "Качество", min: 0.25, max: 1, step: 0.05, live: false },
+            { type: "range", id: "bl-d", key: "directional", label: "Смаз в сторону", min: 0, max: 1, step: 0.05, live: false },
           ],
           apply: (img, opts) => applyBlur(img, opts),
         });
@@ -285,8 +285,8 @@ registerSection({
     {
       id: "ig2016",
       order: 40,
-      title: "Instagram 2016 Filter",
-      description: "Контраст, тепло, fade и виньетка в духе популярных пресетов середины 2010-х.",
+      title: "Фильтр Instagram 2016",
+      description: "Контраст, тепло и виньетка в духе популярных пресетов середины 2010-х.",
       preview: {
         apply: applyIg2016,
         options: { preset: "juno", strength: 1 },
@@ -294,7 +294,7 @@ registerSection({
       mount(root) {
         return mountPhotoTool(root, {
           slug: "ig2016",
-          hint: "Это стилизация под эпоху, а не копия чужих LUT-файлов Instagram.",
+          hint: "Это стилизация под эпоху, а не копия чужих LUT Instagram.",
           defaults: { preset: "juno", strength: 1 },
           controls: [
             {
@@ -314,8 +314,8 @@ registerSection({
     {
       id: "degrade",
       order: 10,
-      title: "Degrade Quality",
-      description: "Повторное JPEG-сжатие, даунскейл, шум и chroma shift.",
+      title: "Ухудшить качество",
+      description: "Несколько проходов JPEG, уменьшение, шум и сдвиг цвета - как будто файл пересылали сто раз.",
       preview: {
         apply: applyDegrade,
         options: { quality: 0.14, generations: 3, noise: 14, chromaShift: 2, downscale: 0.65 },
@@ -323,14 +323,14 @@ registerSection({
       mount(root) {
         return mountPhotoTool(root, {
           slug: "degrade",
-          hint: "Больше generations - сильнее «усталость» файла.",
+          hint: "Чем больше проходов, тем сильнее «усталость» файла.",
           defaults: { quality: 0.16, generations: 5, noise: 16, chromaShift: 3, downscale: 0.7 },
           controls: [
-            { type: "range", id: "dg-q", key: "quality", label: "JPEG quality", min: 0.05, max: 0.6, step: 0.01, live: false },
-            { type: "range", id: "dg-g", key: "generations", label: "Generations", min: 1, max: 10, step: 1, live: false },
-            { type: "range", id: "dg-n", key: "noise", label: "Noise", min: 0, max: 40, step: 1, live: false },
-            { type: "range", id: "dg-c", key: "chromaShift", label: "Chroma shift", min: 0, max: 8, step: 1, live: false },
-            { type: "range", id: "dg-d", key: "downscale", label: "Downscale", min: 0.3, max: 1, step: 0.05, live: false },
+            { type: "range", id: "dg-q", key: "quality", label: "Качество JPEG", min: 0.05, max: 0.6, step: 0.01, live: false },
+            { type: "range", id: "dg-g", key: "generations", label: "Проходов", min: 1, max: 10, step: 1, live: false },
+            { type: "range", id: "dg-n", key: "noise", label: "Шум", min: 0, max: 40, step: 1, live: false },
+            { type: "range", id: "dg-c", key: "chromaShift", label: "Сдвиг цвета", min: 0, max: 8, step: 1, live: false },
+            { type: "range", id: "dg-d", key: "downscale", label: "Уменьшение", min: 0.3, max: 1, step: 0.05, live: false },
           ],
           apply: (img, opts) => applyDegrade(img, opts),
         });

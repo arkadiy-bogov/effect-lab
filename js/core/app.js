@@ -58,13 +58,21 @@ function renderNav(activeSection) {
   closeMobileNav();
 }
 
+function toolsCountLabel(n) {
+  const n10 = n % 10;
+  const n100 = n % 100;
+  if (n10 === 1 && n100 !== 11) return `${n} инструмент`;
+  if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return `${n} инструмента`;
+  return `${n} инструментов`;
+}
+
 function homeView() {
   const root = el("div");
   root.append(
     el("section", { className: "hero" }, [
-      el("h1", { text: "Эффекты и онлайн-инструменты" }),
+      el("h1", { text: "Эффекты и мелочи для браузера" }),
       el("p", {
-        text: "Фото, звук, генератор паролей, транслит и календарные расчёты - прямо в браузере, без загрузки файлов на сервер.",
+        text: "Поправьте фото, испортите звук, сгенерируйте пароль или посчитайте дни - прямо у себя на устройстве.",
       }),
       el("div", { className: "badges" }, [
         el("span", { className: "badge badge-pink", text: "фото" }),
@@ -92,9 +100,7 @@ function homeView() {
           el("p", { text: section.description }),
           el("span", {
             className: "meta",
-            text: ready
-              ? `${tools.length} инструмент(ов)`
-              : section.statusLabel || "Скоро",
+            text: ready ? toolsCountLabel(tools.length) : section.statusLabel || "Скоро",
           }),
         ]
       )
@@ -119,7 +125,7 @@ function sectionView(section) {
       el("div", { className: "panel" }, [
         el("p", {
           className: "hint",
-          text: section.soonText || "Этот раздел ещё собирается. Архитектура уже готова к подключению инструментов.",
+          text: section.soonText || "Этот раздел ещё в работе. Загляните позже.",
         }),
       ])
     );

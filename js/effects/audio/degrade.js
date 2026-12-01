@@ -93,9 +93,9 @@ export function drawWaveform(canvas, samples) {
   const w = canvas.width;
   const h = canvas.height;
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = "#24182d";
+  ctx.fillStyle = "#16090b";
   ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = "#b8ff3c";
+  ctx.strokeStyle = "#e11d2e";
   ctx.lineWidth = 2;
   ctx.beginPath();
   const mid = h / 2;

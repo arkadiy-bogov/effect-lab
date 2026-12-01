@@ -3,6 +3,7 @@ import { controlRange, controlSelect, el } from "../core/ui.js";
 import { estimateStrength, generatePassword } from "../tools/password.js";
 import { TRANSLIT_PROFILES, transliterate } from "../tools/translit.js";
 import { analyzeDateRange, shiftDate, todayInputValue } from "../tools/days.js";
+import { formatJsonInput } from "../tools/json-format.js";
 
 function fieldLabel(text, forId) {
   return el("label", { className: "field-label", for: forId, text });
@@ -47,7 +48,7 @@ function mountPasswordTool(root) {
     lower: true,
     upper: true,
     digits: true,
-    symbols: true,
+    symbols: false,
     excludeAmbiguous: false,
     password: "",
   };
@@ -61,7 +62,7 @@ function mountPasswordTool(root) {
   });
   const strengthBar = el("div", { className: "strength-fill" });
   const strengthMeta = el("div", { className: "strength-meta", text: "" });
-  const status = el("div", { className: "status", text: "Пароль создаётся локально в браузере." });
+  const status = el("div", { className: "status", text: "Нажмите «Сгенерировать», чтобы получить новый пароль." });
 
   function refresh() {
     try {
@@ -71,7 +72,7 @@ function mountPasswordTool(root) {
       strengthBar.style.width = `${(info.score / 4) * 100}%`;
       strengthBar.dataset.level = String(info.score);
       strengthMeta.textContent = `${info.label} · ~${Math.round(info.bits)} бит`;
-      status.textContent = "Готово. Никуда не отправляется.";
+      status.textContent = "Готово.";
     } catch (err) {
       console.error(err);
       output.value = "";
@@ -154,11 +155,11 @@ function mountPasswordTool(root) {
         strengthMeta,
       ]),
       controls,
-      el("div", { className: "toolbar" }, [genBtn, copyButton(() => state.password)]),
+      el("div", { className: "toolbar" }, [copyButton(() => state.password), genBtn]),
       status,
       el("p", {
         className: "hint",
-        text: "Использует crypto.getRandomValues. Рекомендуется длина от 12 и уникальный пароль для каждого сервиса.",
+        text: "Случайность берётся из браузера. Лучше от 12 символов и отдельный пароль для каждого сайта.",
       }),
     ])
   );
@@ -248,6 +249,71 @@ function mountTranslitTool(root) {
   );
 
   renderProfileUi();
+  return { dispose() {} };
+}
+
+function mountJsonTool(root) {
+  const state = {
+    compact: false,
+    source: '{"message": "\\u0414\\u043e\\u0441\\u0442\\u0443\\u043f \\u0437\\u0430\\u043f\\u0440\\u0435\\u0449\\u0435\\u043d"}',
+  };
+
+  const source = el("textarea", {
+    className: "util-textarea util-textarea--mono",
+    id: "json-src",
+    rows: 8,
+    spellcheck: "false",
+  });
+  source.value = state.source;
+  const result = el("textarea", {
+    className: "util-textarea util-textarea--mono",
+    id: "json-out",
+    rows: 8,
+    readonly: true,
+    spellcheck: "false",
+  });
+  const status = el("div", { className: "status", text: "" });
+
+  function render() {
+    const out = formatJsonInput(source.value, { compact: state.compact });
+    result.value = out.ok ? out.text : "";
+    status.textContent = out.message || "";
+    status.dataset.tone = out.ok ? "ok" : "error";
+  }
+
+  source.addEventListener("input", render);
+
+  root.append(
+    el("div", { className: "panel util-panel" }, [
+      el("div", { className: "controls" }, [
+        controlSelect({
+          id: "json-mode",
+          label: "Вид",
+          value: "pretty",
+          options: [
+            { value: "pretty", label: "С отступами" },
+            { value: "compact", label: "В одну строку" },
+          ],
+          onChange: (v) => {
+            state.compact = v === "compact";
+            render();
+          },
+        }),
+      ]),
+      el("div", { className: "field-grid" }, [
+        el("div", { className: "field" }, [fieldLabel("Ввод", "json-src"), source]),
+        el("div", { className: "field" }, [fieldLabel("Результат", "json-out"), result]),
+      ]),
+      status,
+      el("div", { className: "toolbar" }, [copyButton(() => result.value)]),
+      el("p", {
+        className: "hint",
+        text: "Подойдёт целый JSON или просто строка вроде \\u0414\\u043e\\u0441\\u0442\\u0443\\u043f - \\uXXXX расшифруются в обычный текст.",
+      }),
+    ])
+  );
+
+  render();
   return { dispose() {} };
 }
 
@@ -411,7 +477,7 @@ function mountDaysTool(root) {
       shiftSummary,
       el("p", {
         className: "hint",
-        text: "Рабочие дни считаются без суббот и воскресений, без учёта праздников.",
+        text: "Рабочие дни - без суббот и воскресений. Праздники не учитываются.",
       }),
     ])
   );
@@ -426,27 +492,34 @@ registerSection({
   order: 15,
   title: "Инструменты",
   navLabel: "Инструменты",
-  description: "Генератор паролей, транслит по назначению и калькулятор дней - всё локально в браузере.",
+  description: "Пароли, транслит, JSON и подсчёт дней.",
   tools: [
     {
       id: "password",
       order: 10,
       title: "Генератор паролей",
-      description: "Случайные пароли нужной длины с наборами символов и оценкой стойкости.",
+      description: "Случайный пароль нужной длины. Можно выбрать буквы, цифры и символы и сразу оценить стойкость.",
       mount: mountPasswordTool,
     },
     {
       id: "translit",
       order: 20,
       title: "Транслит",
-      description: "Кириллица в латиницу с выбором назначения: URL, код, ISO 9, загранпаспорт.",
+      description: "Кириллица в латиницу: для ссылки, для кода, по ISO 9 или как в загранпаспорте.",
       mount: mountTranslitTool,
+    },
+    {
+      id: "json",
+      order: 25,
+      title: "Форматирование JSON",
+      description: "Красивый вид или одна строка. Ещё расшифровывает \\uXXXX в нормальный текст.",
+      mount: mountJsonTool,
     },
     {
       id: "days",
       order: 30,
       title: "Калькулятор дней",
-      description: "Разница между датами, рабочие дни, неделя ISO и дата через заданный срок.",
+      description: "Сколько дней между датами, сколько рабочих, и какая дата выйдет через нужный срок.",
       mount: mountDaysTool,
     },
   ],

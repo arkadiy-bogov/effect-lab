@@ -16,6 +16,7 @@ export const APP_ROUTES = [
   { path: "/#/utils", changefreq: "weekly", priority: "0.85" },
   { path: "/#/utils/password", changefreq: "monthly", priority: "0.7" },
   { path: "/#/utils/translit", changefreq: "monthly", priority: "0.7" },
+  { path: "/#/utils/json", changefreq: "monthly", priority: "0.7" },
   { path: "/#/utils/days", changefreq: "monthly", priority: "0.7" },
   { path: "/#/audio", changefreq: "weekly", priority: "0.8" },
   { path: "/#/audio/degrade", changefreq: "monthly", priority: "0.7" },

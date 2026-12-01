@@ -9,6 +9,18 @@ import {
   setupDropzone,
 } from "../core/ui.js";
 
+const DEMO_SRC = "assets/preview-source.png";
+const DEMO_NAME = "preview-source";
+
+function loadImageUrl(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("demo image failed"));
+    img.src = url;
+  });
+}
+
 export function mountPhotoTool(root, config) {
   const state = {
     source: null,
@@ -41,26 +53,51 @@ export function mountPhotoTool(root, config) {
 
   const drop = el("div", { className: "dropzone" }, [
     el("strong", { text: "Перетащите фото сюда" }),
-    el("span", { text: "или нажмите, чтобы выбрать файл (JPG, PNG, WEBP)" }),
+    el("span", { text: "Или оставьте демо. Подойдут JPG, PNG, WEBP" }),
   ]);
+
+  async function setSource(image, fileName, metaText) {
+    state.source = image;
+    state.fileName = fileName;
+    resetBtn.disabled = false;
+    status.textContent = metaText;
+    drawSource();
+    await run();
+  }
 
   setupDropzone(drop, {
     accept: "image/*",
     onFile: async (file) => {
       try {
         status.textContent = "Загрузка...";
-        state.source = await fileToImage(file);
-        state.fileName = (file.name || "image").replace(/\.[^.]+$/, "");
-        status.textContent = `${file.name || "image"} · ${formatBytes(file.size)} · ${state.source.width}x${state.source.height}`;
-        resetBtn.disabled = false;
-        drawSource();
-        await run();
+        const image = await fileToImage(file);
+        const name = (file.name || "image").replace(/\.[^.]+$/, "");
+        await setSource(
+          image,
+          name,
+          `${file.name || "image"} · ${formatBytes(file.size)} · ${image.width}x${image.height}`
+        );
       } catch (err) {
         console.error(err);
         status.textContent = "Не удалось открыть изображение";
       }
     },
   });
+
+  async function loadDemo() {
+    try {
+      status.textContent = "Загрузка демо...";
+      const image = await loadImageUrl(DEMO_SRC);
+      await setSource(
+        image,
+        DEMO_NAME,
+        `${DEMO_NAME}.png · ${image.width}x${image.height}`
+      );
+    } catch (err) {
+      console.error(err);
+      status.textContent = "Демо не загрузилось - выберите файл сами";
+    }
+  }
 
   function drawSource() {
     if (!state.source) return;
@@ -160,10 +197,15 @@ export function mountPhotoTool(root, config) {
       el("div", { className: "panel" }, [
         controlsHost,
         el("div", { className: "toolbar" }, [resetBtn, downloadBtn]),
-        el("p", { className: "hint", text: config.hint || "" }),
+        el("p", {
+          className: "hint",
+          text: config.hint || "Демо уже на месте. Можно заменить своим фото.",
+        }),
       ]),
     ])
   );
+
+  loadDemo();
 
   return {
     dispose() {

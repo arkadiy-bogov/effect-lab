@@ -39,7 +39,7 @@ function mountAudioDegrade(root) {
 
   const drop = el("div", { className: "dropzone" }, [
     el("strong", { text: "Перетащите аудио сюда" }),
-    el("span", { text: "Или оставьте демо-звонок. MP3, WAV, OGG, M4A" }),
+    el("span", { text: "Или оставьте демо-звонок. Подойдут MP3, WAV, OGG, M4A" }),
   ]);
 
   function isAudioFile(file) {
@@ -68,42 +68,41 @@ function mountAudioDegrade(root) {
   }
 
   setupDropzone(drop, {
-    // Расширения помогают Android, где audio/* часто игнорируется
     accept: "audio/*,audio/mpeg,audio/wav,audio/ogg,audio/mp4,.mp3,.wav,.ogg,.m4a,.aac,.flac",
     onFile: async (file) => {
       try {
         if (!isAudioFile(file)) {
-          status.textContent = "Выберите аудиофайл (MP3, WAV, OGG, M4A)";
+          status.textContent = "Нужен аудиофайл: MP3, WAV, OGG или M4A";
           return;
         }
-        status.textContent = "Читаем файл...";
+        status.textContent = "Читаю файл...";
         const buffer = await file.arrayBuffer();
         const url = URL.createObjectURL(file);
         await setSourceBuffer(buffer, file.name, file.size, url);
       } catch (err) {
         console.error(err);
-        status.textContent = "Не удалось прочитать аудио";
+        status.textContent = "Не удалось открыть этот файл";
       }
     },
   });
 
   async function loadDemo() {
     try {
-      status.textContent = "Загрузка демо...";
+      status.textContent = "Загружаю демо...";
       const res = await fetch(DEMO_SRC);
       if (!res.ok) throw new Error(`demo HTTP ${res.status}`);
       const buffer = await res.arrayBuffer();
       await setSourceBuffer(buffer, DEMO_NAME, buffer.byteLength, DEMO_SRC);
     } catch (err) {
       console.error(err);
-      status.textContent = "Демо не загрузилось - выберите файл вручную";
+      status.textContent = "Демо не загрузилось - выберите файл сами";
     }
   }
 
   const controls = el("div", { className: "controls" }, [
     controlRange({
       id: "au-rate",
-      label: "Sample rate",
+      label: "Частота дискретизации",
       min: 4000,
       max: 22050,
       step: 25,
@@ -114,7 +113,7 @@ function mountAudioDegrade(root) {
     }),
     controlRange({
       id: "au-bits",
-      label: "Bit depth",
+      label: "Битность",
       min: 4,
       max: 12,
       step: 1,
@@ -125,7 +124,7 @@ function mountAudioDegrade(root) {
     }),
     controlRange({
       id: "au-lp",
-      label: "Lowpass",
+      label: "Верхняя частота",
       min: 1000,
       max: 8000,
       step: 50,
@@ -136,7 +135,7 @@ function mountAudioDegrade(root) {
     }),
     controlRange({
       id: "au-noise",
-      label: "Noise",
+      label: "Шум",
       min: 0,
       max: 0.1,
       step: 0.005,
@@ -147,7 +146,7 @@ function mountAudioDegrade(root) {
     }),
     controlRange({
       id: "au-drive",
-      label: "Drive",
+      label: "Перегруз",
       min: 0.8,
       max: 3,
       step: 0.1,
@@ -161,7 +160,7 @@ function mountAudioDegrade(root) {
   applyBtn.addEventListener("click", async () => {
     if (!state.buffer) return;
     applyBtn.disabled = true;
-    status.textContent = "Даунсемпл, bitcrush, шум...";
+    status.textContent = "Обрабатываю...";
     try {
       const result = await degradeAudio(state.buffer.slice(0), state.options);
       drawWaveform(wave, result.samples);
@@ -169,12 +168,12 @@ function mountAudioDegrade(root) {
       state.resultUrl = URL.createObjectURL(result.blob);
       audio.src = state.resultUrl;
       downloadBtn.disabled = false;
-      status.textContent = `Готово · ${result.sampleRate} Hz · ${result.duration.toFixed(2)}s · ${formatBytes(result.blob.size)}`;
+      status.textContent = `Готово · ${result.sampleRate} Hz · ${result.duration.toFixed(2)} с · ${formatBytes(result.blob.size)}`;
     } catch (err) {
       console.error(err);
       status.textContent = err?.message
-        ? `Ошибка обработки аудио: ${err.message}`
-        : "Ошибка обработки аудио";
+        ? `Не получилось обработать: ${err.message}`
+        : "Не получилось обработать звук";
     } finally {
       applyBtn.disabled = !state.buffer;
     }
@@ -196,10 +195,10 @@ function mountAudioDegrade(root) {
       ]),
       el("div", { className: "panel" }, [
         controls,
-        el("div", { className: "toolbar" }, [applyBtn, downloadBtn]),
+        el("div", { className: "toolbar" }, [downloadBtn, applyBtn]),
         el("p", {
           className: "hint",
-          text: "По умолчанию загружен синтетический демо-звонок. Ниже sample rate и bit depth - злее телефонный характер.",
+          text: "Демо уже загружено. Чем ниже частота и битность, тем больше похоже на старый телефон или кассету.",
         }),
       ]),
     ])
@@ -220,20 +219,20 @@ registerSection({
   order: 20,
   title: "Звук",
   navLabel: "Звук",
-  description: "Аудио в браузере: ухудшение качества и озвучка текста голосами устройства.",
+  description: "Испортить аудио до «телефонного» качества или озвучить текст голосом устройства.",
   tools: [
     {
       id: "degrade",
       order: 10,
-      title: "Degrade Quality",
-      description: "Даунсемпл, bitcrush, soft-clip и шум. На выходе WAV.",
+      title: "Ухудшить качество",
+      description: "Сжимает звук: меньше частоты, грубее битность, шум и лёгкий перегруз. На выходе WAV.",
       mount: mountAudioDegrade,
     },
     {
       id: "tts",
       order: 20,
       title: "Озвучка текста",
-      description: "Вставьте текст и прослушайте его голосами системы. Без отправки на сервер.",
+      description: "Вставьте текст и послушайте его. Голоса берутся из вашей системы.",
       mount: mountTextToSpeech,
     },
   ],

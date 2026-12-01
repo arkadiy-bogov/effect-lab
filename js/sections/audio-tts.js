@@ -1,7 +1,7 @@
 import { controlRange, controlSelect, el } from "../core/ui.js";
 
 const DEMO_TEXT =
-  "Привет! Это озвучка текста прямо в браузере. Вставьте свой текст и нажмите Слушать.";
+  "Привет! Это озвучка прямо в браузере. Вставьте свой текст и нажмите «Слушать».";
 
 function supportsSpeech() {
   return typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
@@ -30,7 +30,6 @@ export function mountTextToSpeech(root) {
   text.value = DEMO_TEXT;
 
   const playBtn = el("button", { className: "btn", type: "button", text: "Слушать" });
-  const pauseBtn = el("button", { className: "btn btn-ghost", type: "button", text: "Пауза", disabled: true });
   const stopBtn = el("button", { className: "btn btn-ghost", type: "button", text: "Стоп", disabled: true });
 
   const state = {
@@ -50,7 +49,7 @@ export function mountTextToSpeech(root) {
       el("div", { className: "panel util-panel" }, [
         el("p", {
           className: "hint",
-          text: "В этом браузере нет Web Speech API. Попробуйте Chrome, Edge или Safari.",
+          text: "Этот браузер не умеет озвучивать текст. Попробуйте Chrome, Edge или Safari.",
         }),
       ])
     );
@@ -61,10 +60,8 @@ export function mountTextToSpeech(root) {
 
   function setBusy(speaking) {
     state.speaking = speaking;
-    playBtn.disabled = speaking && !synth.paused;
-    pauseBtn.disabled = !speaking;
+    playBtn.disabled = speaking;
     stopBtn.disabled = !speaking;
-    pauseBtn.textContent = synth.paused ? "Продолжить" : "Пауза";
   }
 
   function stop() {
@@ -105,7 +102,7 @@ export function mountTextToSpeech(root) {
     }
     renderVoiceSelect();
     if (list.length) {
-      status.textContent = `Доступно голосов: ${list.length}. Текст на сервер не отправляется.`;
+      status.textContent = `Найдено голосов: ${list.length}.`;
     }
   }
 
@@ -153,7 +150,7 @@ export function mountTextToSpeech(root) {
       id: "tts-rate",
       label: "Скорость",
       min: 0.5,
-      max: 1.8,
+      max: 3,
       step: 0.05,
       value: state.rate,
       onInput: (v) => {
@@ -185,18 +182,6 @@ export function mountTextToSpeech(root) {
   );
 
   playBtn.addEventListener("click", () => speak());
-  pauseBtn.addEventListener("click", () => {
-    if (!state.speaking) return;
-    if (synth.paused) {
-      synth.resume();
-      pauseBtn.textContent = "Пауза";
-      status.textContent = "Читаю...";
-    } else {
-      synth.pause();
-      pauseBtn.textContent = "Продолжить";
-      status.textContent = "Пауза";
-    }
-  });
   stopBtn.addEventListener("click", () => stop());
 
   root.append(
@@ -206,11 +191,11 @@ export function mountTextToSpeech(root) {
         text,
       ]),
       controlsHost,
-      el("div", { className: "toolbar" }, [playBtn, pauseBtn, stopBtn]),
+      el("div", { className: "toolbar" }, [stopBtn, playBtn]),
       status,
       el("p", {
         className: "hint",
-        text: "Озвучка идёт голосами устройства через Web Speech API. Набор голосов зависит от браузера и системы.",
+        text: "Голос берётся из системы. Скачать запись нельзя - браузер не отдаёт готовый файл.",
       }),
     ])
   );
@@ -221,7 +206,6 @@ export function mountTextToSpeech(root) {
   } else {
     synth.onvoiceschanged = loadVoices;
   }
-  // Некоторые браузеры отдают голоса с задержкой
   window.setTimeout(loadVoices, 250);
   window.setTimeout(loadVoices, 1000);
 
